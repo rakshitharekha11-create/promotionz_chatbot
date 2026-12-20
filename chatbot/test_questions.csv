@@ -1,0 +1,56 @@
+question,expected_id
+"Can you create a completely new website for my company?",11
+"Can you redesign my current website to look more modern?",12
+"Will the website you build work properly on mobile phones?",15
+"Can you add online booking to my website?",24
+"Can you keep my website protected from security problems?",25
+"Can you help my business appear higher on Google?",28
+"Can you help my shop show up on Google Maps when people search nearby?",30
+"Can you optimize my website so AI tools like ChatGPT can find it?",31
+"Can you research the best keywords for my business?",32
+"How long before I start seeing results from SEO?",29
+"Can you manage Google Ads campaigns for my business?",38
+"Can you advertise my business on Instagram and Facebook?",39
+"How much money should I keep aside for online advertising?",40
+"Can you help me get more leads for my business?",46
+"How do you attract potential customers for a B2B company?",47
+"Can you create an automated funnel to turn visitors into leads?",50
+"Can you set up WhatsApp to automatically answer customer messages?",57
+"Can my WhatsApp be connected to my CRM?",62
+"Can you send appointment reminders automatically through WhatsApp?",64
+"Can you help me set up a CRM for my company?",66
+"Can you connect my website with my CRM system?",67
+"Can you automate follow-ups for my sales team?",74
+"Can you build an AI chatbot specifically for my website?",78
+"Can the AI chatbot use information about my own business?",79
+"Can an AI agent handle customer support questions?",80
+"Can you create a logo and brand identity for my company?",87
+"Can you manage my company's social media accounts?",94
+"Can you create social media posts and other content for my business?",95
+"Can I get a free audit of my website?",118
+"What does your free website audit actually check?",119
+"Do you build websites from scratch for new businesses?",11
+"I already have a website. Can you redesign it?",12
+"Can you make my website responsive for phones and tablets?",15
+"Can you add an online appointment system to my website?",24
+"How do you protect websites from security threats?",25
+"How can I improve my business visibility on Google?",28
+"How can my local business rank better on Google Maps?",30
+"Can you get my business found on AI tools like ChatGPT?",31
+"Do you offer keyword research for businesses?",32
+"Does SEO give immediate results?",29
+"Can you run Google Ads for my company?",38
+"Can you manage advertising on Facebook and Instagram?",39
+"How much should I spend on digital advertising?",40
+"Can you help my restaurant get more leads?",46
+"How can you generate leads for a B2B business?",47
+"Can you build a lead generation funnel for my business?",50
+"Can WhatsApp respond to customers automatically?",57
+"Can WhatsApp be integrated with our CRM?",62
+"Can WhatsApp send automatic appointment reminders?",64
+"Do you provide CRM setup services?",66
+"Can you integrate my website with my CRM?",67
+"Can you automate sales follow-up messages?",74
+"I need an AI chatbot for my company website. Can you build one?",78
+"Can the chatbot answer questions using my company's information?",79
+"Can an AI agent handle customer queries automatically?",80

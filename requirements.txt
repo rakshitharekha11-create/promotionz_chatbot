@@ -1,0 +1,11 @@
+Django==6.1.2
+beautifulsoup4==4.15.0
+dj-database-url==3.1.2
+gunicorn==27.0.0
+nltk==3.10.3
+numpy==2.5.3
+phonenumbers==9.0.42
+psycopg[binary]==3.3.9
+requests==2.34.2
+sentence-transformers==6.1.0
+whitenoise==6.12.0

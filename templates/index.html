@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Promotionz.AI Chatbot</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body>
+
+    <!-- Chatbot -->
+    <div class="chatbot">
+
+        <!-- Header -->
+        <div class="chatbot-header">
+
+            <div class="bot-info">
+
+                <div class="bot-avatar">
+                    <img src="{% static 'promotionz-logo.svg' %}" alt="Promotionz.AI logo">
+                </div>
+
+                <div>
+                    <h3><span class="brand-name">Promotionz</span><span class="brand-dot">.</span><span class="brand-ai">AI</span></h3>
+                    <span>AI Assistant • Online</span>
+                </div>
+
+            </div>
+
+            <button class="close-btn">×</button>
+
+        </div>
+
+
+        <!-- Chat Messages -->
+        <div class="chatbot-body" id="chatBody">
+
+            <div class="message bot-message">
+
+                <p>
+                    Hi! 👋 I'm the Promotionz.AI assistant.
+                </p>
+
+                <p>
+                    How can I help you grow your business today?
+                </p>
+
+            </div>
+
+
+            <!-- Quick Reply Buttons -->
+            <div class="quick-replies">
+
+                <button class="quick-btn" disabled>🌐 Website</button>
+
+                <button class="quick-btn" disabled>🔍 SEO / AEO</button>
+
+                <button class="quick-btn" disabled>📈 Lead Generation</button>
+
+                <button class="quick-btn" disabled>📢 Paid Ads</button>
+
+                <button class="quick-btn" disabled>💬 WhatsApp / CRM</button>
+
+                <button class="quick-btn" disabled>🤖 AI Solutions</button>
+
+                <button class="quick-btn" disabled>🎨 Branding</button>
+
+                <button class="quick-btn" disabled>🆓 Free Website Audit</button>
+
+                <button class="quick-btn" disabled>👤 Talk to Team</button>
+
+            </div>
+
+        </div>
+
+
+        <div class="end-conversation-bar">
+            <button id="endChatButton" type="button" class="secondary-btn" aria-label="End the current conversation" disabled hidden>End Conversation</button>
+        </div>
+
+        <!-- Input Area -->
+        <div class="chatbot-input">
+
+            <input
+                type="text"
+                id="userInput"
+                placeholder="Type your message..."
+                aria-label="Type your message"
+                disabled
+            >
+
+            <button id="sendButton" aria-label="Send message" disabled>➤</button>
+
+        </div>
+
+    </div>
+
+    <div id="feedbackPanel" class="feedback-panel hidden" aria-live="polite">
+        <div class="feedback-card">
+            <div id="feedbackFormContent">
+                <h3>How was your conversation with Promotionz.AI?</h3>
+                <p>Please select a rating for your conversation.</p>
+
+                <div class="rating-options" role="group" aria-label="Rate your experience">
+                    <button type="button" class="rating-btn" data-rating="good" aria-label="Rate experience as good" aria-pressed="false">Good</button>
+                    <button type="button" class="rating-btn" data-rating="average" aria-label="Rate experience as average" aria-pressed="false">Average</button>
+                    <button type="button" class="rating-btn" data-rating="poor" aria-label="Rate experience as poor" aria-pressed="false">Poor</button>
+                </div>
+
+                <label for="feedbackComment">Please share any additional comments or suggestions.</label>
+                <textarea id="feedbackComment" rows="3" maxlength="1000" placeholder="Your comments are optional." aria-label="Please share any additional comments or suggestions."></textarea>
+
+                <div class="feedback-actions">
+                    <button id="submitFeedbackBtn" type="button" class="primary-btn" aria-label="Submit feedback">Submit Feedback</button>
+                </div>
+            </div>
+
+            <div id="feedbackSupportMessage" class="feedback-support-message hidden" data-team-contact-message="{{ team_contact_message }}" role="status" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <script>
+        window.whatsappSupportUrl = "{{ whatsapp_support_url|default:'' }}";
+    </script>
+    <script src="{% static 'script.js' %}?v=25"></script>
+</body>
+
+</html>

@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,7 +8,7 @@
 
     <title>Promotionz.AI Chatbot</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
 </head>
 
 <body>
@@ -20,10 +21,12 @@
 
             <div class="bot-info">
 
-                <div class="bot-avatar">P</div>
+                <div class="bot-avatar">
+                    <img src="{% static 'promotionz-logo.svg' %}" alt="Promotionz.AI logo">
+                </div>
 
                 <div>
-                    <h3>Promotionz.AI</h3>
+                    <h3><span class="brand-name">Promotionz</span><span class="brand-dot">.</span><span class="brand-ai">AI</span></h3>
                     <span>AI Assistant • Online</span>
                 </div>
 
@@ -92,8 +95,7 @@
     </div>
 
 
-    <script src="script.js"></script>
-
+  <script src="{% static 'script.js' %}?v=6"></script>
 </body>
 
 </html>
