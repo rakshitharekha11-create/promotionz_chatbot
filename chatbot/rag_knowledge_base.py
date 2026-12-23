@@ -401,7 +401,70 @@ EXACT_QUERY_FAQ_IDS = {
     "can enquiries be sent directly to my email": 270,
     "can you send enquiries to my email": 270,
     "send enquiries to email": 270,
+
+    # Company identity
+    "who are you": 288,
+    "who are u": 288,
+    "who r u": 288,
+    "who r you": 288,
+    "what is your role": 288,
+    "what is promotionz ai": 226,
+    "what is promotionz.ai": 226,
+
+    # Website development
+    "website development": 281,
+    "web development": 281,
+    "website building": 256,
+    "build a website": 256,
+    "create a website": 256,
+    "can you build a website": 256,
+    "can you redesign my existing website": 12,
+
+    # Education
+    "educational institutions": 282,
+    "services for educational institutions": 282,
+    "digital marketing for schools": 282,
+
+    # Contact
+    "how can i contact your team": 283,
+    "how can i speak to your team": 224,
+    "how can i contact promotionz": 283,
+
+    # Office information
+    "what is your office address": 285,
+    "where is your office located": 286,
+
+    # Paid advertising
+    "do you provide paid advertising": 262,
+    "do you run online advertising campaigns": 262,
+
+    # Branding
+    "branding services": 87,
+    "brand identity services": 87,
+    "tell me about your branding services": 87,
+    "can you create a logo for my business": 87,
+    "create a logo for my business": 87,
+
+    # AI solutions
+    "what ai services do you offer": 265,
+    "what ai solutions do you offer": 265,
+
+    # Chatbot lead collection
+    "can your ai chatbot collect customer enquiries": 266,
+    "can your chatbot collect customer enquiries": 266,
+    "can your chatbot collect customer details": 266,
+
+    # General services
+    "what services do you offer": 225,
+    "what are your services": 225,
+    "list your services": 225,
+
+    # Email enquiries
+    "can enquiries be sent directly to my email": 270,
+    "can you send enquiries to my email": 270,
+    "send enquiries to email": 270,
 }
+
 
 
 def _direct_match_result(faq):
@@ -440,7 +503,7 @@ def search_faqs(
         )
     ]
 
-    if exact_question_matches:
+    if len(exact_question_matches) == 1:
         return [_direct_match_result(exact_question_matches[0])]
 
     exact_query_faq_id = EXACT_QUERY_FAQ_IDS.get(normalized_question)
@@ -454,7 +517,8 @@ def search_faqs(
     exact_keyword_matches = {}
 
     for faq in rag_knowledge_base:
-        for keyword in faq["keywords"]:
+        for keyword in faq.get("keywords", []):
+
             normalized_keyword = " ".join(
                 re.sub(
                     r"[^a-z0-9\s]",
@@ -462,21 +526,28 @@ def search_faqs(
                     str(keyword).lower()
                 ).split()
             )
-            if (
-                len(normalized_keyword.split()) >= 2
-                and f" {normalized_keyword} " in padded_question
-            ):
+
+            keyword_words = normalized_keyword.split()
+
+            if len(keyword_words) < 2:
+                continue
+
+            if f" {normalized_keyword} " in padded_question:
+
                 exact_keyword_matches[faq["id"]] = max(
                     exact_keyword_matches.get(faq["id"], 0),
-                    len(normalized_keyword.split()),
+                    len(keyword_words)
                 )
 
-    
     if exact_keyword_matches:
-        longest_match = max(exact_keyword_matches.values())
+
+        longest_match = max(
+            exact_keyword_matches.values()
+        )
 
         best_matches = [
-            faq for faq in rag_knowledge_base
+            faq
+            for faq in rag_knowledge_base
             if exact_keyword_matches.get(faq["id"]) == longest_match
         ]
 
