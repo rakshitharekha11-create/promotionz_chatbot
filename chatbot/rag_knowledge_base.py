@@ -391,6 +391,16 @@ EXACT_QUERY_FAQ_IDS = {
     "can your ai chatbot collect customer enquiries": 266,
     "can your chatbot collect customer enquiries": 266,
     "collect customer details": 266,
+        # General services
+    "services": 225,
+    "our services": 225,
+    "promotionz ai": 225,
+    "promotionz.ai": 225,
+
+    # Email enquiries
+    "can enquiries be sent directly to my email": 270,
+    "can you send enquiries to my email": 270,
+    "send enquiries to email": 270,
 }
 
 
