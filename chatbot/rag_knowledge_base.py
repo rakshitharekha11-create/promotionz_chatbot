@@ -446,7 +446,7 @@ def search_faqs(
         if os.environ.get("USE_LIGHTWEIGHT_RAG", "").lower() == "true":
             return _search_faqs_lightweight(user_question, top_k)
 
-    model, embeddings = _get_model_and_embeddings()
+        model, embeddings = _get_model_and_embeddings()
     
     # --------------------------------------------------------
     # Query embedding
