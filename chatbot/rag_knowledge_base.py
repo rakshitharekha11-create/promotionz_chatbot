@@ -364,6 +364,33 @@ EXACT_QUERY_FAQ_IDS = {
     "office": 285,
     "location": 286,
     "office location": 286,
+        # Paid advertising
+    "paid advertising": 262,
+    "online advertising": 262,
+    "advertising campaigns": 262,
+    "ad campaigns": 262,
+    "do you provide paid advertising": 262,
+
+    # Branding
+    "branding": 87,
+    "branding services": 87,
+    "brand identity": 87,
+    "tell me about your branding services": 87,
+    "branding solutions": 87,
+
+    # AI solutions
+    "ai services": 265,
+    "ai solutions": 265,
+    "what ai services do you offer": 265,
+    "what ai solutions do you offer": 265,
+        # Logo creation
+    "can you create a logo for my business": 87,
+    "create a logo": 87,
+
+    # Chatbot lead collection
+    "can your ai chatbot collect customer enquiries": 266,
+    "can your chatbot collect customer enquiries": 266,
+    "collect customer details": 266,
 }
 
 
@@ -434,19 +461,25 @@ def search_faqs(
                     len(normalized_keyword.split()),
                 )
 
+    
     if exact_keyword_matches:
         longest_match = max(exact_keyword_matches.values())
+
         best_matches = [
             faq for faq in rag_knowledge_base
             if exact_keyword_matches.get(faq["id"]) == longest_match
         ]
+
         if len(best_matches) == 1:
             return [_direct_match_result(best_matches[0])]
 
-        if os.environ.get("USE_LIGHTWEIGHT_RAG", "").lower() == "true":
-            return _search_faqs_lightweight(user_question, top_k)
+    # Lightweight search must be outside the exact keyword condition.
+    if os.environ.get("USE_LIGHTWEIGHT_RAG", "").lower() == "true":
+        return _search_faqs_lightweight(user_question, top_k)
 
-        model, embeddings = _get_model_and_embeddings()
+    # Load the embedding model only when lightweight mode is disabled.
+    model, embeddings = _get_model_and_embeddings()
+
     
     # --------------------------------------------------------
     # Query embedding
