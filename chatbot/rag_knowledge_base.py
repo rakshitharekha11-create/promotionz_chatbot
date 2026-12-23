@@ -1,3 +1,4 @@
+import os
 import re
 import math
 import csv
@@ -120,9 +121,9 @@ def _get_model_and_embeddings():
     print("\nLoading embedding model...")
 
     model = SentenceTransformer(
-        "all-MiniLM-L6-v2"
-    )
-
+       "all-MiniLM-L6-v2",
+        device="cpu"
+)
     print("Embedding model loaded successfully!")
 
     # IMPORTANT:
@@ -265,7 +266,68 @@ def calculate_keyword_phrase_bonus(user_question, faq):
 
     return 0.0
 
+def _search_faqs_lightweight(user_question, top_k=3):
 
+    keyword_scores = np.array([
+        calculate_keyword_score(user_question, index)
+        for index in range(len(rag_knowledge_base))
+    ])
+
+    phrase_scores = np.array([
+        calculate_phrase_bonus(user_question, faq)
+        for faq in rag_knowledge_base
+    ])
+
+    keyword_phrase_scores = np.array([
+        calculate_keyword_phrase_bonus(user_question, faq)
+        for faq in rag_knowledge_base
+    ])
+
+    final_scores = (
+        0.50 * keyword_scores
+        + 0.20 * phrase_scores
+        + 0.30 * keyword_phrase_scores
+    )
+
+    top_indices = np.argsort(final_scores)[-top_k:][::-1]
+
+    best_index = top_indices[0]
+    best_score = float(final_scores[best_index])
+
+    second_score = (
+        float(final_scores[top_indices[1]])
+        if len(top_indices) > 1 else 0.0
+    )
+
+    score_gap = best_score - second_score
+
+    if best_score < 0.35 or (
+        best_score < 0.55 and score_gap < 0.05
+    ):
+        return [{
+            "id": None,
+            "question": "Fallback",
+            "answer": CONFIRM,
+            "semantic_score": 0.0,
+            "keyword_score": 0.0,
+            "final_score": best_score,
+        }]
+
+    results = []
+
+    for index in top_indices:
+        faq = rag_knowledge_base[index]
+
+        results.append({
+            "id": faq["id"],
+            "question": faq["question"],
+            "answer": faq["answer"],
+            "semantic_score": 0.0,
+            "keyword_score": float(keyword_scores[index]),
+            "final_score": float(final_scores[index]),
+        })
+
+    return results
 # ============================================================
 # 8. SEARCH FAQs
 # ============================================================
@@ -381,10 +443,11 @@ def search_faqs(
         if len(best_matches) == 1:
             return [_direct_match_result(best_matches[0])]
 
-    model, embeddings = (
-        _get_model_and_embeddings()
-    )
+        if os.environ.get("USE_LIGHTWEIGHT_RAG", "").lower() == "true":
+            return _search_faqs_lightweight(user_question, top_k)
 
+    model, embeddings = _get_model_and_embeddings()
+    
     # --------------------------------------------------------
     # Query embedding
     # --------------------------------------------------------
