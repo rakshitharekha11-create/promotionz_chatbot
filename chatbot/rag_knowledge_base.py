@@ -87,8 +87,79 @@ FAQ_WORD_SETS = [
     get_faq_words(faq)
     for faq in rag_knowledge_base
 ]
+# ============================================================
+# AUTOMATIC FAQ PHRASE MATCHING
+# ============================================================
+
+def normalize_text(text):
+    return " ".join(
+        re.sub(r"[^a-z0-9\s]", " ", str(text).lower()).split()
+    )
 
 
+def build_phrase_index():
+
+    phrase_index = {}
+
+    for faq in rag_knowledge_base:
+
+        phrases = [faq["question"]]
+        phrases.extend(faq.get("keywords", []))
+
+        for phrase in phrases:
+
+            normalized = normalize_text(phrase)
+
+            if normalized:
+                phrase_index.setdefault(
+                    normalized, set()
+                ).add(faq["id"])
+
+    return phrase_index
+
+
+FAQ_PHRASE_INDEX = build_phrase_index()
+
+
+def find_unique_phrase_match(user_question):
+
+    normalized = normalize_text(user_question)
+    padded_question = f" {normalized} "
+
+    matches = []
+
+    for phrase, faq_ids in FAQ_PHRASE_INDEX.items():
+
+        if f" {phrase} " not in padded_question:
+            continue
+
+        if len(faq_ids) != 1:
+            continue
+
+        matches.append((
+            len(phrase.split()),
+            phrase,
+            next(iter(faq_ids))
+        ))
+
+    if not matches:
+        return None
+
+    matches.sort(reverse=True)
+
+    longest_length = matches[0][0]
+
+    best_matches = [
+        item for item in matches
+        if item[0] == longest_length
+    ]
+
+    best_ids = {item[2] for item in best_matches}
+
+    if len(best_ids) != 1:
+        return None
+
+    return next(iter(best_ids))
 # ============================================================
 # 4. IDF
 # ============================================================
@@ -333,6 +404,59 @@ def _search_faqs_lightweight(user_question, top_k=3):
 # ============================================================
 
 EXACT_QUERY_FAQ_IDS = {
+
+    # Company identity
+    "who are you": 288,
+    "who are u": 288,
+    "who r u": 288,
+    "what is your role": 288,
+    "what is promotionz ai": 226,
+    "what is promotionz": 226,
+
+    # Services
+    "services": 225,
+    "our services": 225,
+    "what services do you offer": 225,
+    "what are your services": 225,
+    "list your services": 225,
+
+    # Branding
+    "branding": 87,
+    "branding services": 87,
+    "brand identity": 87,
+    "create a logo": 87,
+
+    # AI solutions
+    "ai services": 265,
+    "ai solutions": 265,
+    "what ai services do you offer": 265,
+
+    # Chatbot
+    "can your chatbot collect customer enquiries": 266,
+
+    # Email enquiries
+    "can you send enquiries to my email": 270,
+
+    # Website
+    "can you redesign my existing website": 12,
+    "website building": 256,
+    "can you build a website": 256,
+
+    # Education
+    "digital marketing for schools": 282,
+
+    # Contact
+    "how can i contact your team": 283,
+    "how can i speak to your team": 224,
+
+    # Office
+    "what is your office address": 285,
+    "where is your office located": 286,
+
+    # Advertising
+    "do you run online advertising campaigns": 262,
+
+        # Short queries
     "who are you": 288,
     "who are u": 288,
     "who r u": 288,
@@ -344,16 +468,13 @@ EXACT_QUERY_FAQ_IDS = {
     "local seo": 30,
     "website": 281,
     "web": 281,
-    "websit": 281,
     "web development": 281,
-    "website development": 281,
+    "websit": 281,
     "school": 282,
-    "schools": 282,
+    "college": 282,
+    "education": 282,
     "schoo": 282,
     "scholl": 282,
-    "college": 282,
-    "colleges": 282,
-    "education": 282,
     "contact": 283,
     "team": 283,
     "support": 283,
@@ -364,105 +485,6 @@ EXACT_QUERY_FAQ_IDS = {
     "office": 285,
     "location": 286,
     "office location": 286,
-        # Paid advertising
-    "paid advertising": 262,
-    "online advertising": 262,
-    "advertising campaigns": 262,
-    "ad campaigns": 262,
-    "do you provide paid advertising": 262,
-
-    # Branding
-    "branding": 87,
-    "branding services": 87,
-    "brand identity": 87,
-    "tell me about your branding services": 87,
-    "branding solutions": 87,
-
-    # AI solutions
-    "ai services": 265,
-    "ai solutions": 265,
-    "what ai services do you offer": 265,
-    "what ai solutions do you offer": 265,
-        # Logo creation
-    "can you create a logo for my business": 87,
-    "create a logo": 87,
-
-    # Chatbot lead collection
-    "can your ai chatbot collect customer enquiries": 266,
-    "can your chatbot collect customer enquiries": 266,
-    "collect customer details": 266,
-        # General services
-    "services": 225,
-    "our services": 225,
-    "promotionz ai": 225,
-    "promotionz.ai": 225,
-
-    # Email enquiries
-    "can enquiries be sent directly to my email": 270,
-    "can you send enquiries to my email": 270,
-    "send enquiries to email": 270,
-
-    # Company identity
-    "who are you": 288,
-    "who are u": 288,
-    "who r u": 288,
-    "who r you": 288,
-    "what is your role": 288,
-    "what is promotionz ai": 226,
-    "what is promotionz.ai": 226,
-
-    # Website development
-    "website development": 281,
-    "web development": 281,
-    "website building": 256,
-    "build a website": 256,
-    "create a website": 256,
-    "can you build a website": 256,
-    "can you redesign my existing website": 12,
-
-    # Education
-    "educational institutions": 282,
-    "services for educational institutions": 282,
-    "digital marketing for schools": 282,
-
-    # Contact
-    "how can i contact your team": 283,
-    "how can i speak to your team": 224,
-    "how can i contact promotionz": 283,
-
-    # Office information
-    "what is your office address": 285,
-    "where is your office located": 286,
-
-    # Paid advertising
-    "do you provide paid advertising": 262,
-    "do you run online advertising campaigns": 262,
-
-    # Branding
-    "branding services": 87,
-    "brand identity services": 87,
-    "tell me about your branding services": 87,
-    "can you create a logo for my business": 87,
-    "create a logo for my business": 87,
-
-    # AI solutions
-    "what ai services do you offer": 265,
-    "what ai solutions do you offer": 265,
-
-    # Chatbot lead collection
-    "can your ai chatbot collect customer enquiries": 266,
-    "can your chatbot collect customer enquiries": 266,
-    "can your chatbot collect customer details": 266,
-
-    # General services
-    "what services do you offer": 225,
-    "what are your services": 225,
-    "list your services": 225,
-
-    # Email enquiries
-    "can enquiries be sent directly to my email": 270,
-    "can you send enquiries to my email": 270,
-    "send enquiries to email": 270,
 }
 
 
@@ -478,93 +500,81 @@ def _direct_match_result(faq):
     }
 
 
-def search_faqs(
-    user_question,
-    top_k=3
-):
+def search_faqs(user_question, top_k=3):
 
-    normalized_question = " ".join(
-        re.sub(
-            r"[^a-z0-9\s]",
-            " ",
-            user_question.lower()
-        ).split()
-    )
-    padded_question = f" {normalized_question} "
+    normalized_question = normalize_text(user_question)
 
+    if not normalized_question:
+        return [{
+            "id": None,
+            "question": "Fallback",
+            "answer": CONFIRM,
+            "semantic_score": 0.0,
+            "keyword_score": 0.0,
+            "final_score": 0.0,
+        }]
+
+    # 1. Exact FAQ question matching
     exact_question_matches = [
         faq for faq in rag_knowledge_base
-        if normalized_question == " ".join(
-            re.sub(
-                r"[^a-z0-9\s]",
-                " ",
-                faq["question"].lower()
-            ).split()
+        if normalized_question == normalize_text(
+            faq["question"]
         )
     ]
 
     if len(exact_question_matches) == 1:
-        return [_direct_match_result(exact_question_matches[0])]
-
-    exact_query_faq_id = EXACT_QUERY_FAQ_IDS.get(normalized_question)
-    if exact_query_faq_id is not None:
-        exact_faq = next(
-            faq for faq in rag_knowledge_base
-            if faq["id"] == exact_query_faq_id
-        )
-        return [_direct_match_result(exact_faq)]
-
-    exact_keyword_matches = {}
-
-    for faq in rag_knowledge_base:
-        for keyword in faq.get("keywords", []):
-
-            normalized_keyword = " ".join(
-                re.sub(
-                    r"[^a-z0-9\s]",
-                    " ",
-                    str(keyword).lower()
-                ).split()
-            )
-
-            keyword_words = normalized_keyword.split()
-
-            if len(keyword_words) < 2:
-                continue
-
-            if f" {normalized_keyword} " in padded_question:
-
-                exact_keyword_matches[faq["id"]] = max(
-                    exact_keyword_matches.get(faq["id"], 0),
-                    len(keyword_words)
-                )
-
-    if exact_keyword_matches:
-
-        longest_match = max(
-            exact_keyword_matches.values()
-        )
-
-        best_matches = [
-            faq
-            for faq in rag_knowledge_base
-            if exact_keyword_matches.get(faq["id"]) == longest_match
+        return [
+            _direct_match_result(exact_question_matches[0])
         ]
 
-        if len(best_matches) == 1:
-            return [_direct_match_result(best_matches[0])]
+    # 2. Exact aliases
+    exact_query_faq_id = EXACT_QUERY_FAQ_IDS.get(
+        normalized_question
+    )
 
-    # Lightweight search must be outside the exact keyword condition.
-    if os.environ.get("USE_LIGHTWEIGHT_RAG", "").lower() == "true":
-        return _search_faqs_lightweight(user_question, top_k)
+    if exact_query_faq_id is not None:
 
-    # Load the embedding model only when lightweight mode is disabled.
+        exact_faq = next(
+            (
+                faq for faq in rag_knowledge_base
+                if faq["id"] == exact_query_faq_id
+            ),
+            None
+        )
+
+        if exact_faq is not None:
+            return [_direct_match_result(exact_faq)]
+
+    # 3. Unique FAQ phrase matching
+    matched_faq_id = find_unique_phrase_match(
+        normalized_question
+    )
+
+    if matched_faq_id is not None:
+
+        matched_faq = next(
+            (
+                faq for faq in rag_knowledge_base
+                if faq["id"] == matched_faq_id
+            ),
+            None
+        )
+
+        if matched_faq is not None:
+            return [_direct_match_result(matched_faq)]
+
+    # 4. Lightweight RAG
+    if os.environ.get(
+        "USE_LIGHTWEIGHT_RAG", ""
+    ).lower() == "true":
+
+        return _search_faqs_lightweight(
+            user_question,
+            top_k
+        )
+
+    # 5. Embedding-based RAG
     model, embeddings = _get_model_and_embeddings()
-
-    
-    # --------------------------------------------------------
-    # Query embedding
-    # --------------------------------------------------------
 
     query_embedding = model.encode(
         [user_question],
@@ -572,56 +582,25 @@ def search_faqs(
         normalize_embeddings=True
     ).astype("float32")
 
-    # --------------------------------------------------------
-    # Semantic similarity
-    # --------------------------------------------------------
-
     semantic_scores = np.dot(
         embeddings,
         query_embedding[0]
     )
 
-    # --------------------------------------------------------
-    # Keyword similarity
-    # --------------------------------------------------------
-
     keyword_scores = np.array([
-        calculate_keyword_score(
-            user_question,
-            index
-        )
-        for index in range(
-            len(rag_knowledge_base)
-        )
+        calculate_keyword_score(user_question, index)
+        for index in range(len(rag_knowledge_base))
     ])
 
-    # --------------------------------------------------------
-    # Phrase bonus
-    # --------------------------------------------------------
-
     phrase_scores = np.array([
-        calculate_phrase_bonus(
-            user_question,
-            faq
-        )
+        calculate_phrase_bonus(user_question, faq)
         for faq in rag_knowledge_base
     ])
 
     keyword_phrase_scores = np.array([
-        calculate_keyword_phrase_bonus(
-            user_question,
-            faq
-        )
+        calculate_keyword_phrase_bonus(user_question, faq)
         for faq in rag_knowledge_base
     ])
-
-    # --------------------------------------------------------
-    # FINAL SCORE
-    #
-    # Semantic      = 60%
-    # Keyword       = 30%
-    # Phrase bonus  = 10%
-    # --------------------------------------------------------
 
     final_scores = (
         0.60 * semantic_scores
@@ -630,50 +609,24 @@ def search_faqs(
         + 0.20 * keyword_phrase_scores
     )
 
-    # --------------------------------------------------------
-    # Rank
-    # --------------------------------------------------------
-
     top_indices = np.argsort(
         final_scores
     )[-top_k:][::-1]
 
-    # --------------------------------------------------------
-    # Confidence
-    # --------------------------------------------------------
-
     best_index = top_indices[0]
-
-    best_score = float(
-        final_scores[best_index]
-    )
+    best_score = float(final_scores[best_index])
 
     second_score = (
         float(final_scores[top_indices[1]])
-        if len(top_indices) > 1
-        else 0.0
+        if len(top_indices) > 1 else 0.0
     )
 
-    score_gap = (
-        best_score - second_score
-    )
-
-    # --------------------------------------------------------
-    # Confidence rules
-    #
-    # We use BOTH:
-    # 1. minimum score
-    # 2. difference from second-best result
-    #
-    # This prevents weak/random matches.
-    # --------------------------------------------------------
+    score_gap = best_score - second_score
 
     MIN_CONFIDENCE = 0.38
     MIN_GAP = 0.025
 
-    low_confidence = (
-        best_score < MIN_CONFIDENCE
-    )
+    low_confidence = best_score < MIN_CONFIDENCE
 
     ambiguous = (
         best_score < 0.55
@@ -681,7 +634,6 @@ def search_faqs(
     )
 
     if low_confidence or ambiguous:
-
         return [{
             "id": None,
             "question": "Fallback",
@@ -691,17 +643,11 @@ def search_faqs(
             "final_score": best_score,
         }]
 
-    # --------------------------------------------------------
-    # Return results
-    # --------------------------------------------------------
-
     results = []
 
     for faq_index in top_indices:
 
-        faq = rag_knowledge_base[
-            faq_index
-        ]
+        faq = rag_knowledge_base[faq_index]
 
         results.append({
             "id": faq["id"],
@@ -719,8 +665,6 @@ def search_faqs(
         })
 
     return results
-
-
 # ============================================================
 # 9. TEST / EVALUATION
 # ============================================================

@@ -358,8 +358,8 @@ def chat(request):
                 best_match = results[0]
                 if (
                     best_match.get("id") is not None
-                    or best_match.get("final_score", 0) >= 0.38
-                ):
+                    and best_match.get("final_score", 0) >= 0.38
+                    ):
                     print("MATCHED FAQ:", best_match["question"])
                     print("SEMANTIC SCORE:", best_match["semantic_score"])
                     print("KEYWORD SCORE:", best_match["keyword_score"])
